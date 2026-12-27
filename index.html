@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08111f"><meta name="description" content="AI Trading Analyzer — анализ графиков и рыночных данных">
+<link rel="manifest" href="/manifest.webmanifest">
+<title>AI Trading Analyzer</title>
+<style>
+:root{color-scheme:dark;--bg:#08111f;--panel:#111d2e;--panel2:#17263a;--line:#263951;--txt:#edf4ff;--muted:#9db0c8;--blue:#58a6ff;--green:#39d6a0;--red:#ff6b78;--amber:#f7c66b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(1000px 500px at 70% -20%,#18365a 0%,transparent 60%),var(--bg);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:22px 17px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#08111fee;backdrop-filter:blur(12px);z-index:4}
+.brand{font-size:20px;font-weight:800;letter-spacing:.2px}.sub{color:var(--muted);font-size:12px;margin-top:4px}
+main{max-width:780px;margin:auto;padding:16px 14px 90px}.card{background:linear-gradient(145deg,#142238,#101b2b);border:1px solid var(--line);border-radius:17px;padding:16px;margin:0 0 14px;box-shadow:0 10px 30px #0002}
+h2{font-size:15px;margin:0 0 13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}.field label{font-size:12px;color:var(--muted)}
+select,input,textarea,button{font:inherit;color:var(--txt)}select,input,textarea{width:100%;background:#0b1626;border:1px solid #314761;border-radius:10px;padding:11px;outline:none}input[type=file]{padding:10px;font-size:12px}textarea{min-height:100px;resize:vertical}
+button{border:0;border-radius:12px;padding:13px 15px;background:linear-gradient(100deg,#2475dc,#3c9af7);font-weight:750;width:100%;cursor:pointer}button.secondary{background:#1b2c43;border:1px solid #38516e}button:disabled{opacity:.55}
+.pills{display:flex;gap:7px;flex-wrap:wrap}.pill{background:#0b1626;border:1px solid #314761;border-radius:99px;padding:8px 12px;color:var(--muted);font-size:12px}.pill.active{border-color:var(--blue);color:#d9ebff;background:#16375c}
+.preview{display:none;width:100%;max-height:270px;object-fit:contain;border-radius:12px;margin-top:10px;background:#07101d}
+.note{color:var(--muted);font-size:12px;line-height:1.5}.status{font-size:12px;color:var(--amber);margin-top:10px}
+.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.metric{background:#0b1626;border:1px solid var(--line);border-radius:12px;padding:12px}.metric small{display:block;color:var(--muted);font-size:11px}.metric b{display:block;font-size:17px;margin-top:5px}
+.result{display:none}.tag{display:inline-block;border-radius:8px;padding:5px 8px;font-size:12px;background:#23364e;color:#d8eaff;margin:2px}.up{color:var(--green)}.down{color:var(--red)}.warn{color:var(--amber)}
+ul{padding-left:19px;color:#d4e0ef;line-height:1.6}.footer{text-align:center;color:#8195ad;font-size:11px;padding:10px}
+@media(min-width:600px){.metrics{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="brand">◈ AI Trading Analyzer</div><div class="sub">Мобильный аналитический терминал · без исполнения сделок</div></header>
+<main>
+<section class="card">
+<h2>1 · Параметры рынка</h2>
+<div class="grid">
+<div class="field"><label>Рынок</label><select id="market"><option>Crypto</option><option>Forex</option><option>Forex OTC</option><option>Индексы</option><option>Акции</option></select></div>
+<div class="field"><label>Актив</label><input id="asset" placeholder="Например, BTC/USDT" value="BTC/USDT"></div>
+<div class="field"><label>Таймфрейм</label><select id="tf"><option>M1</option><option>M5</option><option>M15</option><option>M30</option><option>H1</option><option>H4</option><option>D1</option></select></div>
+<div class="field"><label>Режим анализа</label><select id="mode"><option value="combined">Комплексный AI-анализ</option><option value="structure">Структура рынка</option><option value="levels">Тренд и уровни</option><option value="candles">Свечные модели</option><option value="manual">Технический анализ CSV</option></select></div>
+</div>
+<div class="field"><label>Профиль риска (для описания сценариев)</label><select id="risk"><option>Консервативный</option><option selected>Умеренный</option><option>Агрессивный</option></select></div>
+</section>
+
+<section class="card">
+<h2>2 · Загрузить скриншот графика</h2>
+<div class="field"><label>Изображение PNG / JPG / WEBP</label><input id="chartImage" type="file" accept="image/png,image/jpeg,image/webp"></div>
+<img id="preview" class="preview" alt="Предпросмотр графика">
+<div class="note">Изображение будет отправлено на серверный AI-анализ только после нажатия кнопки. Не загружай скриншоты с личными данными или балансом счёта.</div>
+</section>
+
+<section class="card">
+<h2>3 · Индикаторы и данные</h2>
+<div class="grid">
+<div class="field"><label>RSI</label><select id="rsi"><option>Не указан</option><option>Включён</option></select></div>
+<div class="field"><label>MACD</label><select id="macd"><option>Не указан</option><option>Включён</option></select></div>
+<div class="field"><label>EMA</label><select id="ema"><option>Не указан</option><option>EMA 20/50</option><option>EMA 50/200</option></select></div>
+<div class="field"><label>Объём</label><select id="volume"><option>Не указан</option><option>Включён</option></select></div>
+</div>
+<div class="field"><label>Или вставь цены закрытия через запятую (не менее 20 значений)</label><textarea id="closes" placeholder="Например: 100, 101, 100.5, 102, ..."></textarea></div>
+<div class="field"><label>Или загрузи CSV с колонками timestamp,open,high,low,close (минимум 20 строк)</label><input id="csv" type="file" accept=".csv,text/csv"></div>
+<button class="secondary" id="localBtn">Рассчитать технические показатели</button>
+<div id="localStatus" class="status"></div>
+</section>
+
+<section class="card">
+<h2>4 · Запустить анализ</h2>
+<button id="aiBtn">Запросить AI-анализ графика</button>
+<div id="aiStatus" class="status">AI доступен после подключения серверного ключа. Локальный расчёт индикаторов работает отдельно.</div>
+</section>
+
+<section class="card result" id="result">
+<h2>Результат технического расчёта</h2>
+<div class="metrics" id="metrics"></div>
+<div id="observations"></div>
+</section>
+<section class="card result" id="aiResult">
+<h2>AI-разбор скриншота</h2><div id="aiText"></div>
+</section>
+<div class="footer">Инструмент для обучения и анализа. Не является финансовой рекомендацией. Не открывает сделки.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let csvRows=null;
+$('chartImage').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);$('preview').src=u;$('preview').style.display='block';});
+$('csv').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const t=await f.text();const lines=t.trim().split(/\r?\n/);const heads=lines.shift().split(',').map(x=>x.trim().toLowerCase());const ci=heads.indexOf('close');if(ci<0){$('localStatus').textContent='В CSV не найдена колонка close.';return;}csvRows=lines.map(l=>l.split(',')).map(a=>Number(a[ci])).filter(Number.isFinite);$('localStatus').textContent=`Загружено значений close: ${csvRows.length}`;});
+function avg(a){return a.reduce((s,v)=>s+v,0)/a.length}
+function ema(a,n){let k=2/(n+1),v=a.slice(0,n).reduce((s,x)=>s+x,0)/n;for(let i=n;i<a.length;i++)v=a[i]*k+v*(1-k);return v}
+function rsi(a,n=14){let g=0,l=0;for(let i=a.length-n;i<a.length;i++){let d=a[i]-a[i-1];if(d>0)g+=d;else l-=d;}if(l===0)return 100;let rs=(g/n)/(l/n);return 100-100/(1+rs)}
+function calc(){let a=csvRows&&csvRows.length?csvRows:$('closes').value.split(/[,\s;]+/).map(Number).filter(Number.isFinite);if(a.length<20){$('localStatus').textContent='Нужно минимум 20 значений цены закрытия или CSV.';return;}let last=a[a.length-1],e20=ema(a,20),e50=a.length>=50?ema(a,50):null,rv=rsi(a,Math.min(14,a.length-2));let fast=ema(a,12),slow=ema(a,26),macd=fast-slow;let tail=a.slice(-20),hi=Math.max(...tail),lo=Math.min(...tail);let trend=last>e20?'Выше EMA20':'Ниже EMA20';let direction=e50===null?'Недостаточно данных для EMA50':e20>e50?'EMA20 выше EMA50':'EMA20 ниже EMA50';let items=[['Последняя цена',last.toFixed(6)],['RSI (14)',rv.toFixed(1)],['EMA 20',e20.toFixed(6)],['EMA 50',e50===null?'—':e50.toFixed(6)],['MACD (12-26)',macd.toFixed(6)],['Макс. за 20 свечей',hi.toFixed(6)],['Мин. за 20 свечей',lo.toFixed(6)],['Положение',trend]];$('metrics').innerHTML=items.map(x=>`<div class="metric"><small>${x[0]}</small><b>${x[1]}</b></div>`).join('');$('observations').innerHTML=`<p><span class="tag">${trend}</span><span class="tag">${direction}</span><span class="tag">RSI ${rv<30?'в зоне ниже 30':rv>70?'в зоне выше 70':'в средней зоне'}</span></p><p class="note">Диапазон последних 20 наблюдений: ${lo.toFixed(6)}–${hi.toFixed(6)}. Это математические показатели введённых данных, а не прогноз цены и не сигнал сделки.</p>`;$('result').style.display='block';$('localStatus').textContent='Расчёт выполнен локально на устройстве.';}
+$('localBtn').onclick=calc;
+$('aiBtn').onclick=async()=>{const f=$('chartImage').files[0];if(!f){$('aiStatus').textContent='Сначала загрузи скриншот графика.';return;}const fd=new FormData();fd.append('image',f);fd.append('asset',$('asset').value);fd.append('market',$('market').value);fd.append('timeframe',$('tf').value);fd.append('mode',$('mode').value);fd.append('risk',$('risk').value);fd.append('indicators',JSON.stringify({rsi:$('rsi').value,macd:$('macd').value,ema:$('ema').value,volume:$('volume').value}));$('aiBtn').disabled=true;$('aiStatus').textContent='Отправляем изображение на защищённый сервер…';try{const r=await fetch('/api/analyze-image',{method:'POST',body:fd});const d=await r.json();if(!r.ok)throw new Error(d.detail||'Сервер не смог выполнить анализ');$('aiText').innerHTML='<pre style="white-space:pre-wrap;font:inherit;line-height:1.55"></pre>';$('aiText').querySelector('pre').textContent=d.analysis;$('aiResult').style.display='block';$('aiStatus').textContent='AI-анализ получен.';}catch(e){$('aiStatus').textContent='AI пока не подключён: '+e.message+' Локальный расчёт доступен.';}finally{$('aiBtn').disabled=false;}};
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+</script>
+</body></html>
